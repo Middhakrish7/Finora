@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finora | Account Settings</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/static/finora.css">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --bg: #121316;
+            --sidebar: #17181d;
+            --card: #1c1d22;
+            --card-light: #23252c;
+            --border: #2a2d36;
+            --border-hover: #3d414e;
+            --green: #10b981;
+            --green-light: #34d399;
+            --cyan: #06b6d4;
+            --red: #f43f5e;
+            --text: #f3f4f6;
+            --text-secondary: #cbd5e1;
+            --muted: #94a3b8;
+            --muted-dark: #64748b;
+        }
+
+        body.theme-light {
+            --bg: #f8fafc;
+            --sidebar: #ffffff;
+            --card: #ffffff;
+            --card-light: #f1f5f9;
+            --border: #e2e8f0;
+            --border-hover: #cbd5e1;
+            --green: #059669;
+            --green-light: #10b981;
+            --cyan: #0284c7;
+            --red: #e11d48;
+            --text: #0f172a;
+            --text-secondary: #334155;
+            --muted: #64748b;
+            --muted-dark: #94a3b8;
+        }
+
+        body.theme-light .card { box-shadow: 0 4px 18px rgba(0,0,0,0.04); border-color: #e2e8f0; }
+        body.theme-light input, body.theme-light select { background: #ffffff; color: #0f172a; border-color: #cbd5e1; }
+        body.theme-light .btn-theme { background: #ffffff; border-color: #e2e8f0; color: #475569; }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: var(--bg); color: var(--text);
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow-x: hidden;
+        }
+        a { color: inherit; text-decoration: none; }
+        .layout { display: flex; min-height: 100vh; }
+
+        .sidebar {
+            width: 230px; background: var(--sidebar); border-right: 1px solid var(--border);
+            padding: 20px 14px; position: fixed; top: 0; bottom: 0; left: 0;
+            display: flex; flex-direction: column; z-index: 10;
+        }
+        .brand { font-size: 22px; font-weight: 800; letter-spacing: -0.8px; padding: 0 10px; margin-bottom: 2px; display: flex; align-items: center; gap: 6px; }
+        .brand span { color: var(--green-light); }
+        .brand-subtitle { color: var(--muted-dark); font-size: 10px; padding: 0 10px; margin-bottom: 24px; letter-spacing: 0.8px; text-transform: uppercase; font-weight: 700; }
+        .nav-label { color: var(--muted-dark); font-size: 9px; font-weight: 800; letter-spacing: 1.4px; padding: 0 10px; margin-bottom: 6px; text-transform: uppercase; }
+        .nav-link { display: flex; align-items: center; gap: 10px; padding: 9px 12px; margin-bottom: 3px; border-radius: 9px; color: var(--muted); font-size: 12.5px; font-weight: 600; transition: all 0.2s; }
+        .nav-link:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+        .nav-link.active { color: var(--green-light); background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.25); }
+        .nav-icon { width: 18px; text-align: center; font-size: 13.5px; }
+
+        .user-profile-badge { margin-top: auto; padding: 9px 11px; background: var(--card); border: 1px solid var(--border); border-radius: 11px; display: flex; align-items: center; gap: 9px; }
+        .user-avatar { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #059669, #10b981); color: #062418; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .user-info { flex: 1; min-width: 0; }
+        .user-display-name { display: block; font-size: 11.5px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .user-status-text { font-size: 9.5px; color: var(--green-light); font-weight: 600; }
+        .logout-link { color: var(--muted); padding: 5px 7px; border-radius: 7px; }
+        .logout-link:hover { color: var(--red); background: rgba(244,63,94,0.12); }
+
+        .main { margin-left: 230px; width: calc(100% - 230px); padding: 20px 28px 45px; max-width: 1100px; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; gap: 16px; flex-wrap: wrap; }
+        .header h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.6px; }
+        .header p { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+
+        .btn-theme {
+            background: var(--card); border: 1px solid var(--border); color: var(--muted);
+            padding: 8px 12px; border-radius: 9px; font-size: 11.5px; font-weight: 700;
+            cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+        }
+        .btn-theme i { color: #f59e0b; }
+
+        .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; }
+        .card h3 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+        .card p.sub { font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+
+        .form-group { margin-bottom: 14px; }
+        label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
+        input, select {
+            width: 100%; background: var(--card-light); border: 1px solid var(--border);
+            border-radius: 9px; padding: 10px 12px; color: var(--text); font-size: 13px; outline: none;
+        }
+        input:focus, select:focus { border-color: var(--green-light); }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #10b981, #059669); color: #042217;
+            border: none; border-radius: 9px; padding: 11px 18px;
+            font-size: 12.5px; font-weight: 800; cursor: pointer;
+        }
+
+        .profile-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+        .profile-row:last-child { border-bottom: none; }
+        .profile-row span:first-child { color: var(--muted); }
+
+        .notification-container { position: fixed; top: 24px; right: 24px; width: min(360px, calc(100% - 32px)); z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+        .notification { padding: 12px 14px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); box-shadow: 0 12px 30px rgba(0,0,0,0.4); display: flex; justify-content: space-between; align-items: flex-start; }
+        .notification.success { border-color: rgba(16,185,129,0.45); }
+        .notification.error { border-color: rgba(244,63,94,0.45); }
+
+        @media (max-width: 900px) { .settings-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 800px) {
+            .sidebar { width: 64px; padding: 16px 6px; }
+            .brand span, .brand-subtitle, .nav-label, .nav-link span:not(.nav-icon), .user-info { display: none; }
+            .nav-link { justify-content: center; }
+            .main { margin-left: 64px; width: calc(100% - 64px); padding: 16px; }
+        }
+    </style>
+</head>
+<body>
+<div class="notification-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="notification {{ category if category in ['success', 'error', 'warning', 'info'] else 'info' }}" data-notification>
+                <div><strong style="font-size:12px;">{{ category|capitalize }}</strong><p style="font-size:12px;color:var(--muted);">{{ message }}</p></div>
+                <button type="button" onclick="this.parentElement.remove()" style="background:none;border:none;color:var(--muted);cursor:pointer;">&times;</button>
+            </div>
+        {% endfor %}
+    {% endwith %}
+</div>
+
+<div class="layout">
+    <aside class="sidebar">
+        <div class="brand">fin<span>ora.</span></div>
+        <div class="brand-subtitle">Personal Finance</div>
+
+        <div class="nav-label">Workspace</div>
+        <a href="/" class="nav-link"><span class="nav-icon"><i class="fa-solid fa-gauge-high"></i></span><span>Dashboard</span></a>
+        <a href="/transactions" class="nav-link"><span class="nav-icon"><i class="fa-solid fa-arrow-right-arrow-left"></i></span><span>Transactions</span></a>
+        <a href="/analytics" class="nav-link"><span class="nav-icon"><i class="fa-solid fa-chart-pie"></i></span><span>Analytics</span></a>
+
+        <div class="nav-label" style="margin-top:18px;">Planning</div>
+        <a href="/budgets" class="nav-link"><span class="nav-icon"><i class="fa-solid fa-wallet"></i></span><span>Budgets</span></a>
+        <a href="/recurring" class="nav-link"><span class="nav-icon"><i class="fa-solid fa-repeat"></i></span><span>Recurring Bills</span></a>
+        <a href="/savings-goals" class="nav-link"><span class="nav-icon"><i class="fa-solid fa-bullseye"></i></span><span>Savings Goals</span></a>
+        <a href="/reports" class="nav-link"><span class="nav-icon"><i class="fa-solid fa-file-invoice-dollar"></i></span><span>Reports</span></a>
+        <a href="/settings" class="nav-link active"><span class="nav-icon"><i class="fa-solid fa-gear"></i></span><span>Settings</span></a>
+
+        <div class="user-profile-badge">
+            <div class="user-avatar">{{ session.get('username', 'U')[0]|upper }}</div>
+            <div class="user-info">
+                <span class="user-display-name">{{ session.get('username', 'User') }}</span>
+                <span class="user-status-text">Active</span>
+            </div>
+            <a href="/logout" class="logout-link" title="Sign Out"><i class="fa-solid fa-arrow-right-from-bracket"></i></a>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="header">
+            <div>
+                <h1>Account Settings & Preferences</h1>
+                <p>Manage your workspace currency, security credentials, and profile details.</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+                <button type="button" class="cmd-trigger" onclick="openCommandPalette()"><i class="fa-solid fa-magnifying-glass"></i> Quick Jump <span class="cmd-kbd">Ctrl+K</span></button>
+                <button type="button" class="btn-theme" id="themeToggle" onclick="toggleDarkLight()"><i class="fa-solid fa-sun" id="themeIcon"></i><span id="themeLabel">Light Mode</span></button>
+            </div>
+        </header>
+
+        <div class="settings-grid">
+            <section class="card">
+                <h3>Workspace Profile</h3>
+                <p class="sub">Account identity and regional display currency.</p>
+                <div style="margin-bottom:18px;">
+                    <div class="profile-row"><span>Username</span><strong>{{ current_user.username if current_user else session.get('username') }}</strong></div>
+                    <div class="profile-row"><span>Email</span><strong>{{ current_user.email if current_user else '-' }}</strong></div>
+                    <div class="profile-row"><span>Member Since</span><strong>{{ (current_user.created_at or '')[:10] if current_user else '-' }}</strong></div>
+                </div>
+
+                <form method="POST" action="/settings">
+                    <input type="hidden" name="action" value="update_preferences">
+                    <div class="form-group">
+                        <label>Display Currency</label>
+                        <select name="currency">
+                            <option value="₹" {% if currency == '₹' %}selected{% endif %}>₹ — Indian Rupee (INR)</option>
+                            <option value="$" {% if currency == '$' %}selected{% endif %}>$ — US Dollar (USD)</option>
+                            <option value="€" {% if currency == '€' %}selected{% endif %}>€ — Euro (EUR)</option>
+                            <option value="£" {% if currency == '£' %}selected{% endif %}>£ — British Pound (GBP)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-primary">Save Preferences</button>
+                </form>
+            </section>
+
+            <section class="card">
+                <h3>Security & Password</h3>
+                <p class="sub">Update your password to keep your financial data protected.</p>
+                <form method="POST" action="/settings">
+                    <input type="hidden" name="action" value="change_password">
+                    <div class="form-group">
+                        <label>Current Password</label>
+                        <input type="password" name="current_password" required>
+                    </div>
+                    <div class="form-group">
+                        <label>New Password</label>
+                        <input type="password" name="new_password" minlength="6" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Confirm New Password</label>
+                        <input type="password" name="confirm_password" minlength="6" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Update Password</button>
+                </form>
+            </section>
+        </div>
+    </main>
+</div>
+
+<script src="/static/finora.js"></script>
+<script>
+    function toggleDarkLight() {
+        const isLight = document.body.classList.toggle('theme-light');
+        localStorage.setItem('finora_theme', isLight ? 'light' : 'dark');
+        updateThemeUI(isLight);
+    }
+    function updateThemeUI(isLight) {
+        const l = document.getElementById('themeLabel'), i = document.getElementById('themeIcon');
+        if (l && i) {
+            l.textContent = isLight ? 'Dark Mode' : 'Light Mode';
+            i.className = isLight ? 'fa-solid fa-moon' : 'fa-solid fa-sun';
+        }
+    }
+    const savedTheme = localStorage.getItem('finora_theme') || 'dark';
+    if (savedTheme === 'light') { document.body.classList.add('theme-light'); updateThemeUI(true); }
+    setTimeout(() => document.querySelectorAll('[data-notification]').forEach(n => n.remove()), 4500);
+</script>
+</body>
+</html>

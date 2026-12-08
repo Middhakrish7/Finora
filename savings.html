@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finora | Savings Goals & Targets</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/static/finora.css">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+        /* THEME: DARK MODE (DEFAULT) */
+        :root {
+            --bg: #121316;
+            --sidebar: #17181d;
+            --card: #1c1d22;
+            --card-light: #23252c;
+            --card-elevated: #292d36;
+            --border: #2a2d36;
+            --border-hover: #3d414e;
+            --border-subtle: rgba(255, 255, 255, 0.06);
+            --green: #10b981;
+            --green-light: #34d399;
+            --green-glow: rgba(16, 185, 129, 0.18);
+            --cyan: #06b6d4;
+            --cyan-glow: rgba(6, 182, 212, 0.16);
+            --purple: #8b5cf6;
+            --purple-glow: rgba(139, 92, 246, 0.16);
+            --red: #f43f5e;
+            --yellow: #f59e0b;
+            --text: #f3f4f6;
+            --text-secondary: #cbd5e1;
+            --muted: #94a3b8;
+            --muted-dark: #64748b;
+            --modal-bg: #1c1d22;
+        }
+
+        /* THEME: LIGHT MODE */
+        body.theme-light {
+            --bg: #f8fafc;
+            --sidebar: #ffffff;
+            --card: #ffffff;
+            --card-light: #f1f5f9;
+            --card-elevated: #e2e8f0;
+            --border: #e2e8f0;
+            --border-hover: #cbd5e1;
+            --border-subtle: rgba(0, 0, 0, 0.04);
+            --green: #059669;
+            --green-light: #10b981;
+            --cyan: #0284c7;
+            --purple: #7c3aed;
+            --red: #e11d48;
+            --yellow: #d97706;
+            --text: #0f172a;
+            --text-secondary: #334155;
+            --muted: #64748b;
+            --muted-dark: #94a3b8;
+            --modal-bg: #ffffff;
+        }
+
+        body.theme-light .card,
+        body.theme-light .goal-card {
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02);
+            border-color: #e2e8f0;
+        }
+
+        body.theme-light input {
+            background: #ffffff;
+            color: #0f172a;
+            border-color: #cbd5e1;
+        }
+
+        body.theme-light .btn-theme,
+        body.theme-light .btn-privacy,
+        body.theme-light .header-badge {
+            background: #ffffff;
+            border-color: #e2e8f0;
+            color: #475569;
+        }
+
+        body.theme-light .progress-track {
+            background: #e2e8f0;
+        }
+
+        /* FINORA GLASSMORPHIC DELETE MODAL */
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .modal-backdrop.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-card {
+            background: var(--modal-bg);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 24px 22px 20px;
+            width: min(400px, calc(100% - 32px));
+            text-align: center;
+            box-shadow: 0 25px 60px -10px rgba(0, 0, 0, 0.6), 0 0 25px rgba(244, 63, 94, 0.12);
+            transform: scale(0.92) translateY(12px);
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .modal-backdrop.active .modal-card {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #f43f5e, #fb7185, transparent);
+        }
+
+        .modal-icon-container {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: rgba(244, 63, 94, 0.12);
+            border: 1px solid rgba(244, 63, 94, 0.3);
+            margin: 0 auto 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .modal-icon-pulse {
+            position: absolute;
+            inset: -5px;
+            border-radius: 50%;
+            border: 2px solid rgba(244, 63, 94, 0.25);
+            animation: modalPulse 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+        }
+
+        @keyframes modalPulse {
+            0% { transform: scale(0.9); opacity: 0.8; }
+            70% { transform: scale(1.22); opacity: 0; }
+            100% { transform: scale(1.22); opacity: 0; }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(52, 211, 153, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+        }
+
+        .modal-icon {
+            font-size: 22px;
+            color: #f43f5e;
+        }
+
+        .modal-title {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--text);
+            letter-spacing: -0.3px;
+            margin-bottom: 6px;
+        }
+
+        .modal-description {
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+
+        .modal-item-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--card-light);
+            border: 1px solid var(--border);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            max-width: 90%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .modal-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .btn-modal-cancel {
+            flex: 1;
+            background: var(--card-light);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 10px 14px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-modal-cancel:hover {
+            background: var(--border);
+            transform: translateY(-1px);
+        }
+
+        .btn-modal-delete {
+            width: 100%;
+            background: linear-gradient(135deg, #f43f5e, #e11d48);
+            border: none;
+            color: #ffffff;
+            padding: 10px 14px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: 0 4px 14px rgba(244, 63, 94, 0.35);
+        }
+
+        .btn-modal-delete:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(244, 63, 94, 0.45);
+        }
+
+        .btn-theme {
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 8px 12px;
+            border-radius: 9px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .btn-theme:hover {
+            color: var(--text);
+            border-color: var(--border-hover);
+            background: var(--card-light);
+            transform: translateY(-1px);
+        }
+
+        .btn-theme i {
+            color: #f59e0b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background:
+                radial-gradient(circle at 10% 0%, rgba(16, 185, 129, 0.08), transparent 35%),
+                radial-gradient(circle at 90% 15%, rgba(6, 182, 212, 0.06), transparent 40%),
+                var(--bg);
+            color: var(--text);
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            letter-spacing: -0.15px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* AMBIENT AURORA MESH */
+        .ambient-glow-1 {
+            position: fixed;
+            top: -120px;
+            left: 20%;
+            width: 550px;
+            height: 550px;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.12), transparent 70%);
+            border-radius: 50%;
+            filter: blur(90px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .ambient-glow-2 {
+            position: fixed;
+            bottom: -120px;
+            right: 10%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(6, 182, 212, 0.08), transparent 70%);
+            border-radius: 50%;
+            filter: blur(100px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* PRIVACY BLUR */
+        body.privacy-active .stat-val,
+        body.privacy-active .metric-amount {
+            filter: blur(8px);
+            transition: filter 0.3s ease;
+            user-select: none;
+        }
+
+        .btn-privacy {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .btn-privacy:hover {
+            color: var(--text);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--border-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-privacy i {
+            color: var(--green-light);
+            font-size: 13px;
+        }
+
+        a { color: inherit; text-decoration: none; }
+
+        .layout { display: flex; min-height: 100vh; }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 230px;
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            padding: 20px 14px;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+        }
+
+        .brand {
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            padding: 0 12px;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .brand span { color: var(--green-light); }
+
+        .brand-badge {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            padding: 2px 7px;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 6px;
+            color: var(--green-light);
+        }
+
+        .brand-subtitle {
+            color: var(--muted-dark);
+            font-size: 11px;
+            padding: 0 13px;
+            margin-bottom: 34px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .nav-label {
+            color: var(--muted-dark);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.6px;
+            padding: 0 13px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            margin-bottom: 4px;
+            border-radius: 10px;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .nav-link:hover {
+            color: var(--text);
+            background: rgba(255, 255, 255, 0.04);
+            transform: translateX(2px);
+        }
+
+        .nav-link.active {
+            color: var(--green-light);
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .nav-icon { width: 20px; text-align: center; font-size: 15px; opacity: 0.85; }
+
+        .user-profile-badge {
+            margin-top: auto;
+            margin-bottom: 12px;
+            padding: 11px 13px;
+            background: var(--card-light);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #059669, #10b981);
+            color: #062418;
+            font-weight: 800;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 0 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .user-info { flex: 1; min-width: 0; }
+
+        .user-display-name {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .user-status-text { font-size: 10px; color: var(--green-light); font-weight: 600; }
+
+        .logout-link {
+            color: var(--muted);
+            font-size: 16px;
+            padding: 6px 8px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            text-decoration: none;
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .logout-link:hover { color: var(--red); background: rgba(244, 63, 94, 0.15); }
+
+        /* MAIN */
+        .main {
+            margin-left: 230px;
+            width: calc(100% - 230px);
+            padding: 20px 28px 45px;
+            max-width: 1440px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .header h1 { font-size: 27px; font-weight: 800; letter-spacing: -0.8px; }
+        .header p { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+        .header-badge {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--green-light);
+        }
+
+        /* METRICS */
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 26px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            transition: all 0.2s;
+        }
+
+        .card:hover { border-color: var(--border-hover); transform: translateY(-2px); }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .card-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .card-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.04);
+            display: grid;
+            place-items: center;
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .stat-val { font-size: 24px; font-weight: 800; letter-spacing: -0.6px; }
+        .card-note { font-size: 11px; color: var(--muted-dark); margin-top: 6px; }
+
+        .cyan { color: var(--cyan); }
+        .green { color: var(--green-light); }
+        .yellow { color: var(--yellow); }
+
+        /* FORM PANEL */
+        .create-panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px;
+            margin-bottom: 26px;
+        }
+
+        .create-panel h3 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+        .create-panel p { font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 2fr 1.2fr 1.2fr auto;
+            gap: 12px;
+            align-items: flex-end;
+        }
+
+        label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 6px;
+        }
+
+        input {
+            width: 100%;
+            background: var(--card-light);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 11px 14px;
+            color: var(--text);
+            font-size: 13px;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        input:focus { border-color: var(--green-light); }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #042217;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 20px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .btn-primary:hover { transform: translateY(-1px); }
+
+        /* GOALS GRID */
+        .goals-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .goal-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .goal-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 14px;
+        }
+
+        .goal-title { font-size: 16px; font-weight: 800; }
+        .goal-date { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+        .badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+
+        .badge-green { background: rgba(16, 185, 129, 0.14); color: var(--green-light); border: 1px solid rgba(16, 185, 129, 0.3); }
+        .badge-cyan { background: rgba(6, 182, 212, 0.14); color: #38bdf8; border: 1px solid rgba(6, 182, 212, 0.3); }
+
+        .progress-track {
+            height: 9px;
+            background: #141f2d;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 12px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #10b981, #06b6d4);
+        }
+
+        .goal-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            background: var(--card-light);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+
+        .metric-title { font-size: 10px; color: var(--muted-dark); font-weight: 700; text-transform: uppercase; }
+        .metric-amount { font-size: 14px; font-weight: 800; margin-top: 3px; }
+
+        .goal-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .add-funds-form {
+            display: flex;
+            gap: 6px;
+            flex: 1;
+        }
+
+        .add-funds-form input {
+            padding: 8px 12px;
+            font-size: 12px;
+        }
+
+        .btn-add-fund {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--green-light);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-del-goal {
+            background: rgba(244, 63, 94, 0.1);
+            color: var(--red);
+            border: 1px solid rgba(244, 63, 94, 0.25);
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        @media (max-width: 1000px) {
+            .summary { grid-template-columns: 1fr; }
+            .form-grid { grid-template-columns: 1fr; }
+            .goals-grid { grid-template-columns: 1fr; }
+        }
+
+        /* NOTIFICATIONS */
+        .notification-container {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            width: min(380px, calc(100% - 32px));
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            pointer-events: none;
+        }
+
+        .notification {
+            position: relative;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            background: rgba(14, 22, 32, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            pointer-events: auto;
+            animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .notification.success { border-color: rgba(16, 185, 129, 0.4); }
+        .notification.error { border-color: rgba(244, 63, 94, 0.4); }
+        .notification.warning { border-color: rgba(245, 158, 11, 0.4); }
+
+        .notification-content strong {
+            display: block;
+            font-size: 12px;
+            margin-bottom: 2px;
+        }
+
+        .notification-content p {
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .notification-close {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        @media (max-width: 800px) {
+            .sidebar { width: 68px; padding: 20px 8px; }
+            .brand span, .brand-badge, .brand-subtitle, .nav-label, .nav-link span:not(.nav-icon), .user-info { display: none; }
+            .nav-link { justify-content: center; }
+            .user-profile-badge { padding: 6px; justify-content: center; }
+            .main { margin-left: 68px; width: calc(100% - 68px); padding: 20px 16px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="ambient-glow-1"></div>
+<div class="ambient-glow-2"></div>
+
+<!-- NOTIFICATIONS -->
+<div class="notification-container" id="notificationContainer" aria-live="polite">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="notification {{ category if category in ['success', 'error', 'warning', 'info'] else 'info' }}" data-notification>
+                <div class="notification-content">
+                    <strong>
+                        {% if category == 'success' %}✓ Success
+                        {% elif category == 'error' %}✕ Attention
+                        {% elif category == 'warning' %}⚠ Notice
+                        {% else %}ℹ Update{% endif %}
+                    </strong>
+                    <p>{{ message }}</p>
+                </div>
+                <button type="button" class="notification-close" onclick="this.parentElement.remove()">&times;</button>
+            </div>
+        {% endfor %}
+    {% endwith %}
+</div>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#10b981;box-shadow:0 0 8px #10b981;margin-right:2px;vertical-align:middle;animation:pulse 2s infinite;"></span>fin<span>ora.</span>
+        </div>
+        <div class="brand-subtitle">Personal Finance</div>
+
+        <div class="nav-label">Workspace</div>
+
+        <a href="/" class="nav-link">
+            <span class="nav-icon"><i class="fa-solid fa-gauge-high"></i></span>
+            <span>Dashboard</span>
+        </a>
+
+        <a href="/transactions" class="nav-link">
+            <span class="nav-icon"><i class="fa-solid fa-arrow-right-arrow-left"></i></span>
+            <span>Transactions</span>
+        </a>
+
+        <a href="/analytics" class="nav-link">
+            <span class="nav-icon"><i class="fa-solid fa-chart-pie"></i></span>
+            <span>Analytics</span>
+        </a>
+
+        <div class="nav-label" style="margin-top:24px;">Planning</div>
+
+        <a href="/budgets" class="nav-link">
+            <span class="nav-icon"><i class="fa-solid fa-wallet"></i></span>
+            <span>Budgets</span>
+        </a>
+
+        <a href="/recurring" class="nav-link">
+            <span class="nav-icon"><i class="fa-solid fa-repeat"></i></span>
+            <span>Recurring Bills</span>
+        </a>
+
+        <a href="/savings-goals" class="nav-link active">
+            <span class="nav-icon"><i class="fa-solid fa-bullseye"></i></span>
+            <span>Savings Goals</span>
+        </a>
+
+        <a href="/reports" class="nav-link">
+            <span class="nav-icon"><i class="fa-solid fa-file-invoice-dollar"></i></span>
+            <span>Reports</span>
+        </a>
+
+        <a href="/settings" class="nav-link">
+            <span class="nav-icon"><i class="fa-solid fa-gear"></i></span>
+            <span>Settings</span>
+        </a>
+
+        <div class="user-profile-badge">
+            <div class="user-avatar">{{ session.get('username', 'U')[0]|upper }}</div>
+            <div class="user-info">
+                <span class="user-display-name">{{ session.get('username', 'User') }}</span>
+                <span class="user-status-text">Active</span>
+            </div>
+            <a href="/logout" class="logout-link" title="Sign Out"><i class="fa-solid fa-arrow-right-from-bracket"></i></a>
+        </div>
+
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+
+        <header class="header">
+            <div>
+                <h1>Savings Targets & Goals</h1>
+                <p>Track progress towards your emergency fund, vacation, or big purchases.</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+                <!-- THEME TOGGLE: DARK / LIGHT MODE -->
+                <button type="button" class="btn-theme" id="themeToggle" onclick="toggleDarkLight()" title="Toggle Dark / Light Mode">
+                    <i class="fa-solid fa-sun" id="themeIcon"></i>
+                    <span id="themeLabel">Light Mode</span>
+                </button>
+
+                <button type="button" class="btn-privacy" id="privacyToggle" onclick="togglePrivacyMode()">
+                    <i class="fa-solid fa-eye-slash" id="privacyIcon"></i>
+                    <span id="privacyText">Hide Balances</span>
+                </button>
+                <div class="header-badge"><i class="fa-solid fa-award"></i> Long-term Wealth</div>
+            </div>
+        </header>
+
+        <!-- SUMMARY -->
+        <section class="summary">
+            <div class="card">
+                <div class="card-top">
+                    <p class="card-label">Combined Target</p>
+                    <div class="card-icon" style="color:var(--cyan);"><i class="fa-solid fa-bullseye"></i></div>
+                </div>
+                <div class="stat-val cyan">₹{{ "{:,.2f}".format(total_target) }}</div>
+                <p class="card-note">Total across all targets</p>
+            </div>
+
+            <div class="card">
+                <div class="card-top">
+                    <p class="card-label">Total Accumulated</p>
+                    <div class="card-icon" style="color:var(--green-light);"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                </div>
+                <div class="stat-val green">₹{{ "{:,.2f}".format(total_saved) }}</div>
+                <p class="card-note">Actual saved funds</p>
+            </div>
+
+            <div class="card">
+                <div class="card-top">
+                    <p class="card-label">Distance to Goal</p>
+                    <div class="card-icon" style="color:var(--yellow);"><i class="fa-solid fa-hourglass-half"></i></div>
+                </div>
+                <div class="stat-val yellow">₹{{ "{:,.2f}".format(total_remaining) }}</div>
+                <p class="card-note">Remaining to hit 100%</p>
+            </div>
+        </section>
+
+        <!-- CREATE GOAL -->
+        <section class="create-panel">
+            <h3>Create New Savings Target</h3>
+            <p>Define a goal, set a target amount, and schedule an optional completion deadline.</p>
+
+            <form method="POST" action="/savings-goals">
+                <div class="form-grid">
+                    <div>
+                        <label>Goal Name</label>
+                        <input type="text" name="title" placeholder="e.g. MacBook Pro, Japan Trip, Emergency Fund" required>
+                    </div>
+
+                    <div>
+                        <label>Target Amount (₹)</label>
+                        <input type="number" name="target_amount" step="0.01" min="0.01" placeholder="50000" required>
+                    </div>
+
+                    <div>
+                        <label>Target Date (Optional)</label>
+                        <input type="date" name="target_date">
+                    </div>
+
+                    <div>
+                        <button type="submit" class="btn-primary">+ Create Target</button>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <!-- GOALS LIST -->
+        <section>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+                <h3 style="font-size:15px;font-weight:700;">Your Active Goals</h3>
+                <span style="font-size:12px;color:var(--muted);">{{ goals|length }} Total Goals</span>
+            </div>
+
+            {% if goals %}
+            <div class="goals-grid">
+                {% for g in goals %}
+                <div class="goal-card">
+                    <div>
+                        <div class="goal-top">
+                            <div>
+                                <div class="goal-title">{{ g.title }}</div>
+                                <div class="goal-date">
+                                    {% if g.target_date %}Target Date: {{ g.target_date }}{% else %}No target date set{% endif %}
+                                </div>
+                            </div>
+                            <span class="badge {% if g.completed %}badge-green{% else %}badge-cyan{% endif %}">
+                                {% if g.completed %}✓ Completed{% else %}{{ "%.1f"|format(g.percentage) }}%{% endif %}
+                            </span>
+                        </div>
+
+                        <div class="progress-track">
+                            <div class="progress-fill" style="width:{{ [g.percentage, 100]|min }}%;"></div>
+                        </div>
+
+                        <div class="goal-metrics">
+                            <div>
+                                <div class="metric-title">Saved</div>
+                                <div class="metric-amount green">₹{{ "{:,.0f}".format(g.saved_amount) }}</div>
+                            </div>
+                            <div>
+                                <div class="metric-title">Target</div>
+                                <div class="metric-amount">₹{{ "{:,.0f}".format(g.target_amount) }}</div>
+                            </div>
+                            <div>
+                                <div class="metric-title">Remaining</div>
+                                <div class="metric-amount yellow">₹{{ "{:,.0f}".format(g.remaining) }}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="goal-actions">
+                        <form method="POST" action="/savings-goals/add/{{ g.id }}" class="add-funds-form">
+                            <input type="number" step="0.01" min="0.01" name="amount" placeholder="Add funds ₹" required>
+                            <button type="submit" class="btn-add-fund">+ Add</button>
+                        </form>
+
+                        <button type="button" class="btn-del-goal" onclick="openDeleteModal('/savings-goals/delete/{{ g.id }}', 'Goal: {{ g.title|escape }}', 'Permanently remove this savings goal target?')" title="Delete"><i class="fa-solid fa-trash-can"></i></button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="card" style="text-align:center;padding:45px;color:var(--muted);font-size:13px;">
+                No savings goals created yet. Use the form above to start saving towards your targets!
+            </div>
+            {% endif %}
+        </section>
+
+    </main>
+
+</div>
+
+<!-- FINORA DELUXE DELETE CONFIRMATION MODAL -->
+<div class="modal-backdrop" id="deleteModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+        <div class="modal-icon-container">
+            <div class="modal-icon-pulse"></div>
+            <i class="fa-solid fa-trash-can modal-icon"></i>
+        </div>
+        <h3 class="modal-title" id="modalTitle">Delete Confirmation</h3>
+        <p class="modal-description" id="modalDescription">Are you sure you want to delete this record? This action is permanent and cannot be undone.</p>
+        <div class="modal-item-badge" id="modalItemBadge">
+            <i class="fa-solid fa-bullseye"></i> <span id="modalItemName">Savings Goal</span>
+        </div>
+        <div class="modal-actions">
+            <button type="button" class="btn-modal-cancel" onclick="closeDeleteModal()">
+                <i class="fa-solid fa-xmark"></i> Cancel
+            </button>
+            <form id="deleteModalForm" method="POST" action="" style="display:inline;flex:1;">
+                <div id="deleteModalHiddenFields"></div>
+                <button type="submit" class="btn-modal-delete" id="confirmDeleteSubmitBtn">
+                    <i class="fa-solid fa-trash-can"></i> Delete
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // FINORA GLASSMORPHIC DELETE MODAL
+    function openDeleteModal(actionUrl, itemName, customDesc, hiddenFields) {
+        const backdrop = document.getElementById('deleteModalBackdrop');
+        const form = document.getElementById('deleteModalForm');
+        const nameSpan = document.getElementById('modalItemName');
+        const descP = document.getElementById('modalDescription');
+        const hiddenContainer = document.getElementById('deleteModalHiddenFields');
+
+        if (form) form.action = actionUrl || '';
+        if (nameSpan) nameSpan.textContent = itemName || 'Record';
+        if (descP && customDesc) descP.textContent = customDesc;
+        else if (descP) descP.textContent = 'Are you sure you want to delete this record? This action cannot be undone.';
+
+        if (hiddenContainer) {
+            hiddenContainer.innerHTML = '';
+            if (hiddenFields && typeof hiddenFields === 'object') {
+                for (const [key, val] of Object.entries(hiddenFields)) {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = key;
+                    input.value = val;
+                    hiddenContainer.appendChild(input);
+                }
+            }
+        }
+
+        if (backdrop) {
+            backdrop.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+    }
+
+    function closeDeleteModal() {
+        const backdrop = document.getElementById('deleteModalBackdrop');
+        if (backdrop) {
+            backdrop.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+    }
+
+    document.addEventListener('click', function(e) {
+        const backdrop = document.getElementById('deleteModalBackdrop');
+        if (e.target === backdrop) closeDeleteModal();
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeDeleteModal();
+    });
+
+    // THEME ENGINE: DARK MODE <-> LIGHT MODE
+    function toggleDarkLight() {
+        const isLight = document.body.classList.toggle('theme-light');
+        localStorage.setItem('finora_theme', isLight ? 'light' : 'dark');
+        updateThemeUI(isLight);
+    }
+
+    function updateThemeUI(isLight) {
+        const label = document.getElementById('themeLabel');
+        const icon = document.getElementById('themeIcon');
+        if (label && icon) {
+            if (isLight) {
+                label.textContent = 'Dark Mode';
+                icon.className = 'fa-solid fa-moon';
+            } else {
+                label.textContent = 'Light Mode';
+                icon.className = 'fa-solid fa-sun';
+            }
+        }
+    }
+
+    const savedTheme = localStorage.getItem('finora_theme') || 'dark';
+    if (savedTheme === 'light') {
+        document.body.classList.add('theme-light');
+        updateThemeUI(true);
+    } else {
+        document.body.classList.remove('theme-light');
+        updateThemeUI(false);
+    }
+
+    // PRIVACY / BALANCE MASKING
+    function togglePrivacyMode() {
+        const isPrivacy = document.body.classList.toggle('privacy-active');
+        localStorage.setItem('finora_privacy', isPrivacy ? 'true' : 'false');
+        updatePrivacyUI(isPrivacy);
+    }
+
+    function updatePrivacyUI(isPrivacy) {
+        const text = document.getElementById('privacyText');
+        const icon = document.getElementById('privacyIcon');
+        if (text && icon) {
+            if (isPrivacy) {
+                text.textContent = 'Show Balances';
+                icon.className = 'fa-solid fa-eye';
+            } else {
+                text.textContent = 'Hide Balances';
+                icon.className = 'fa-solid fa-eye-slash';
+            }
+        }
+    }
+
+    if (localStorage.getItem('finora_privacy') === 'true') {
+        document.body.classList.add('privacy-active');
+        updatePrivacyUI(true);
+    }
+
+
+    // AUTO DISMISS NOTIFICATIONS
+    setTimeout(() => {
+        const notifications = document.querySelectorAll('[data-notification]');
+        notifications.forEach(n => {
+            n.style.opacity = '0';
+            n.style.transform = 'translateX(20px)';
+            n.style.transition = 'all 0.4s ease';
+            setTimeout(() => n.remove(), 400);
+        });
+    }, 4500);
+</script>
+
+<button id="scrollTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})" style="position:fixed;bottom:24px;right:24px;width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#10b981,#059669);color:#042217;border:none;cursor:pointer;font-size:16px;display:none;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(16,185,129,0.3);z-index:999;transition:all 0.3s;" title="Back to top"><i class="fa-solid fa-arrow-up"></i></button>
+<script>
+window.addEventListener('scroll',function(){
+    var btn=document.getElementById('scrollTopBtn');
+    if(btn)btn.style.display=window.scrollY>300?'flex':'none';
+});
+</script>
+
+<script src="/static/finora.js"></script>
+</body>
+</html>

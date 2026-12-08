@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finora | Recurring Bills & Subscriptions</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/static/finora.css">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --bg: #121316;
+            --sidebar: #17181d;
+            --card: #1c1d22;
+            --card-light: #23252c;
+            --border: #2a2d36;
+            --border-hover: #3d414e;
+            --green: #10b981;
+            --green-light: #34d399;
+            --cyan: #06b6d4;
+            --red: #f43f5e;
+            --yellow: #f59e0b;
+            --text: #f3f4f6;
+            --text-secondary: #cbd5e1;
+            --muted: #94a3b8;
+            --muted-dark: #64748b;
+            --modal-bg: #1c1d22;
+        }
+
+        body.theme-light {
+            --bg: #f8fafc;
+            --sidebar: #ffffff;
+            --card: #ffffff;
+            --card-light: #f1f5f9;
+            --border: #e2e8f0;
+            --border-hover: #cbd5e1;
+            --green: #059669;
+            --green-light: #10b981;
+            --cyan: #0284c7;
+            --red: #e11d48;
+            --yellow: #d97706;
+            --text: #0f172a;
+            --text-secondary: #334155;
+            --muted: #64748b;
+            --muted-dark: #94a3b8;
+            --modal-bg: #ffffff;
+        }
+
+        body.theme-light .card,
+        body.theme-light .bill-card {
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02);
+            border-color: #e2e8f0;
+        }
+
+        body.theme-light input,
+        body.theme-light select {
+            background: #ffffff;
+            color: #0f172a;
+            border-color: #cbd5e1;
+        }
+
+        body.theme-light .btn-theme,
+        body.theme-light .btn-privacy {
+            background: #ffffff;
+            border-color: #e2e8f0;
+            color: #475569;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            letter-spacing: -0.15px;
+            overflow-x: hidden;
+        }
+
+        a { color: inherit; text-decoration: none; }
+        .layout { display: flex; min-height: 100vh; }
+
+        .sidebar {
+            width: 230px;
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            padding: 20px 14px;
+            position: fixed;
+            top: 0; bottom: 0; left: 0;
+            display: flex; flex-direction: column; z-index: 10;
+        }
+
+        .brand {
+            font-size: 22px; font-weight: 800; letter-spacing: -0.8px;
+            padding: 0 10px; margin-bottom: 2px;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .brand span { color: var(--green-light); }
+        .brand-subtitle {
+            color: var(--muted-dark); font-size: 10px; padding: 0 10px;
+            margin-bottom: 24px; letter-spacing: 0.8px; text-transform: uppercase; font-weight: 700;
+        }
+
+        .nav-label {
+            color: var(--muted-dark); font-size: 9px; font-weight: 800;
+            letter-spacing: 1.4px; padding: 0 10px; margin-bottom: 6px; text-transform: uppercase;
+        }
+
+        .nav-link {
+            display: flex; align-items: center; gap: 10px;
+            padding: 9px 12px; margin-bottom: 3px; border-radius: 9px;
+            color: var(--muted); font-size: 12.5px; font-weight: 600; transition: all 0.2s;
+        }
+        .nav-link:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+        .nav-link.active {
+            color: var(--green-light); background: rgba(16,185,129,0.12);
+            border: 1px solid rgba(16,185,129,0.25);
+        }
+        .nav-icon { width: 18px; text-align: center; font-size: 13.5px; }
+
+        .user-profile-badge {
+            margin-top: auto; padding: 9px 11px; background: var(--card);
+            border: 1px solid var(--border); border-radius: 11px;
+            display: flex; align-items: center; gap: 9px;
+        }
+        .user-avatar {
+            width: 30px; height: 30px; border-radius: 50%;
+            background: linear-gradient(135deg, #059669, #10b981);
+            color: #062418; font-weight: 800; font-size: 12px;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .user-info { flex: 1; min-width: 0; }
+        .user-display-name { display: block; font-size: 11.5px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .user-status-text { font-size: 9.5px; color: var(--green-light); font-weight: 600; }
+        .logout-link { color: var(--muted); padding: 5px 7px; border-radius: 7px; }
+        .logout-link:hover { color: var(--red); background: rgba(244,63,94,0.12); }
+
+        .main {
+            margin-left: 230px; width: calc(100% - 230px);
+            padding: 20px 28px 45px; max-width: 1440px;
+        }
+
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 24px; gap: 16px; flex-wrap: wrap;
+        }
+        .header h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.6px; }
+        .header p { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+
+        .btn-theme, .btn-privacy {
+            background: var(--card); border: 1px solid var(--border); color: var(--muted);
+            padding: 8px 12px; border-radius: 9px; font-size: 11.5px; font-weight: 700;
+            cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s;
+        }
+        .btn-theme:hover, .btn-privacy:hover { color: var(--text); border-color: var(--border-hover); }
+        .btn-theme i { color: #f59e0b; }
+        .btn-privacy i { color: var(--green-light); }
+
+        .summary {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 22px;
+        }
+
+        .card {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 14px; padding: 18px 20px;
+        }
+        .card-label { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px; }
+        .stat-val { font-size: 22px; font-weight: 800; }
+        .card-note { font-size: 11px; color: var(--muted-dark); margin-top: 4px; }
+        .green { color: var(--green-light); }
+        .cyan { color: var(--cyan); }
+
+        .form-panel {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 14px; padding: 20px; margin-bottom: 22px;
+        }
+        .form-panel h3 { font-size: 14.5px; font-weight: 700; margin-bottom: 4px; }
+        .form-panel p { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+
+        .form-grid {
+            display: grid; grid-template-columns: 2fr 1.1fr 1.2fr 1.2fr 0.9fr auto; gap: 10px; align-items: flex-end;
+        }
+
+        label { display: block; font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 5px; }
+        input, select {
+            width: 100%; background: var(--card-light); border: 1px solid var(--border);
+            border-radius: 9px; padding: 10px 12px; color: var(--text); font-size: 12.5px; outline: none;
+        }
+        input:focus, select:focus { border-color: var(--green-light); }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #10b981, #059669); color: #042217;
+            border: none; border-radius: 9px; padding: 11px 18px;
+            font-size: 12.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+        }
+
+        .bills-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+        .bill-card {
+            background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+            padding: 18px; display: flex; justify-content: space-between; align-items: center; gap: 14px;
+        }
+        .bill-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+        .bill-meta { font-size: 11.5px; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; }
+        .bill-right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+        .bill-amount { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+        .badge { padding: 3px 8px; border-radius: 6px; font-size: 10px; font-weight: 700; }
+        .badge-paid { background: rgba(16,185,129,0.14); color: var(--green-light); border: 1px solid rgba(16,185,129,0.3); }
+        .badge-due { background: rgba(245,158,11,0.14); color: var(--yellow); border: 1px solid rgba(245,158,11,0.3); }
+
+        .btn-pay {
+            background: rgba(16,185,129,0.14); color: var(--green-light);
+            border: 1px solid rgba(16,185,129,0.3); border-radius: 7px;
+            padding: 6px 11px; font-size: 11px; font-weight: 700; cursor: pointer;
+        }
+        .btn-pay:hover { background: rgba(16,185,129,0.24); }
+        .btn-del {
+            background: rgba(244,63,94,0.1); color: var(--red);
+            border: 1px solid rgba(244,63,94,0.25); border-radius: 7px;
+            padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
+        }
+
+        .notification-container { position: fixed; top: 24px; right: 24px; width: min(360px, calc(100% - 32px)); z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+        .notification { padding: 12px 14px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); box-shadow: 0 12px 30px rgba(0,0,0,0.4); display: flex; justify-content: space-between; align-items: flex-start; }
+        .notification.success { border-color: rgba(16,185,129,0.45); }
+        .notification.error { border-color: rgba(244,63,94,0.45); }
+
+        @media (max-width: 1024px) {
+            .summary, .bills-grid, .form-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 800px) {
+            .sidebar { width: 64px; padding: 16px 6px; }
+            .brand span, .brand-subtitle, .nav-label, .nav-link span:not(.nav-icon), .user-info { display: none; }
+            .nav-link { justify-content: center; }
+            .main { margin-left: 64px; width: calc(100% - 64px); padding: 16px; }
+        }
+    </style>
+</head>
+<body>
+<div class="notification-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="notification {{ category if category in ['success', 'error', 'warning', 'info'] else 'info' }}" data-notification>
+                <div><strong style="font-size:12px;">{{ category|capitalize }}</strong><p style="font-size:12px;color:var(--muted);">{{ message }}</p></div>
+                <button type="button" onclick="this.parentElement.remove()" style="background:none;border:none;color:var(--muted);cursor:pointer;">&times;</button>
+            </div>
+        {% endfor %}
+    {% endwith %}
+</div>
+
+<div class="layout">
+    <aside class="sidebar">
+        <div class="brand">fin<span>ora.</span></div>
+        <div class="brand-subtitle">Personal Finance</div>
+
+        <div class="nav-label">Workspace</div>
+        <a href="/" class="nav-link"><span class="nav-icon"><i class="fa-solid fa-gauge-high"></i></span><span>Dashboard</span></a>
+        <a href="/transactions" class="nav-link"><span class="nav-icon"><i class="fa-solid fa-arrow-right-arrow-left"></i></span><span>Transactions</span></a>
+        <a href="/analytics" class="nav-link"><span class="nav-icon"><i class="fa-solid fa-chart-pie"></i></span><span>Analytics</span></a>
+
+        <div class="nav-label" style="margin-top:18px;">Planning</div>
+        <a href="/budgets" class="nav-link"><span class="nav-icon"><i class="fa-solid fa-wallet"></i></span><span>Budgets</span></a>
+        <a href="/recurring" class="nav-link active"><span class="nav-icon"><i class="fa-solid fa-repeat"></i></span><span>Recurring Bills</span></a>
+        <a href="/savings-goals" class="nav-link"><span class="nav-icon"><i class="fa-solid fa-bullseye"></i></span><span>Savings Goals</span></a>
+        <a href="/reports" class="nav-link"><span class="nav-icon"><i class="fa-solid fa-file-invoice-dollar"></i></span><span>Reports</span></a>
+        <a href="/settings" class="nav-link"><span class="nav-icon"><i class="fa-solid fa-gear"></i></span><span>Settings</span></a>
+
+        <div class="user-profile-badge">
+            <div class="user-avatar">{{ session.get('username', 'U')[0]|upper }}</div>
+            <div class="user-info">
+                <span class="user-display-name">{{ session.get('username', 'User') }}</span>
+                <span class="user-status-text">Active</span>
+            </div>
+            <a href="/logout" class="logout-link" title="Sign Out"><i class="fa-solid fa-arrow-right-from-bracket"></i></a>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="header">
+            <div>
+                <h1>Recurring Bills & Subscriptions</h1>
+                <p>Track fixed monthly commitments and log payments in one click for {{ selected_month }}.</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="cmd-trigger" onclick="openCommandPalette()"><i class="fa-solid fa-magnifying-glass"></i> Quick Jump <span class="cmd-kbd">Ctrl+K</span></button>
+                <button type="button" class="btn-theme" id="themeToggle" onclick="toggleDarkLight()"><i class="fa-solid fa-sun" id="themeIcon"></i><span id="themeLabel">Light Mode</span></button>
+            </div>
+        </header>
+
+        <section class="summary">
+            <div class="card">
+                <p class="card-label">Monthly Fixed Total</p>
+                <div class="stat-val cyan">{{ currency }}{{ "{:,.2f}".format(total_monthly_fixed) }}</div>
+                <p class="card-note">Across {{ bills|length }} active subscriptions</p>
+            </div>
+            <div class="card">
+                <p class="card-label">Logged This Month</p>
+                <div class="stat-val green">{{ paid_count }} / {{ bills|length }}</div>
+                <p class="card-note">Bills recorded for {{ selected_month }}</p>
+            </div>
+            <div class="card">
+                <p class="card-label">Pending This Month</p>
+                <div class="stat-val">{{ bills|length - paid_count }}</div>
+                <p class="card-note">Awaiting payment confirmation</p>
+            </div>
+        </section>
+
+        <section class="form-panel">
+            <h3>Add Recurring Bill or Subscription</h3>
+            <p>Set up monthly rent, utilities, internet, or streaming services.</p>
+            <form method="POST" action="/recurring" class="form-grid">
+                <div><label>Title</label><input type="text" name="title" placeholder="e.g. Broadband, Rent, Netflix" required></div>
+                <div><label>Amount ({{ currency }})</label><input type="number" step="0.01" min="0.01" name="amount" placeholder="0.00" required></div>
+                <div>
+                    <label>Category</label>
+                    <select name="category" required>
+                        <option value="Bills">Bills & Utilities</option>
+                        <option value="Entertainment">Entertainment</option>
+                        <option value="Food">Food</option>
+                        <option value="Transport">Transport</option>
+                        <option value="Education">Education</option>
+                        <option value="Health">Health</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Method</label>
+                    <select name="payment_method" required>
+                        <option value="UPI">UPI</option>
+                        <option value="Credit Card">Credit Card</option>
+                        <option value="Debit Card">Debit Card</option>
+                        <option value="Net Banking">Net Banking</option>
+                        <option value="Cash">Cash</option>
+                    </select>
+                </div>
+                <div><label>Due Day</label><input type="number" min="1" max="31" name="billing_day" value="1" required></div>
+                <button type="submit" class="btn-primary"><i class="fa-solid fa-plus"></i> Add Bill</button>
+            </form>
+        </section>
+
+        <section class="bills-grid">
+            {% if bills %}
+                {% for b in bills %}
+                <div class="bill-card">
+                    <div>
+                        <div class="bill-title">{{ b.title }}</div>
+                        <div class="bill-meta">
+                            <span><i class="fa-solid fa-tag"></i> {{ b.category }}</span>
+                            <span><i class="fa-solid fa-credit-card"></i> {{ b.payment_method }}</span>
+                            <span><i class="fa-regular fa-calendar"></i> Day {{ b.billing_day }}</span>
+                        </div>
+                    </div>
+                    <div class="bill-right">
+                        <div class="bill-amount">{{ currency }}{{ "{:,.2f}".format(b.amount) }}</div>
+                        <div style="display:flex;gap:6px;align-items:center;">
+                            {% if b.is_paid %}
+                                <span class="badge badge-paid"><i class="fa-solid fa-check"></i> Paid ({{ selected_month }})</span>
+                            {% else %}
+                                <form method="POST" action="/recurring/pay/{{ b.id }}" style="display:inline;">
+                                    <button type="submit" class="btn-pay"><i class="fa-solid fa-check"></i> Log Payment</button>
+                                </form>
+                            {% endif %}
+                            <form method="POST" action="/recurring/delete/{{ b.id }}" style="display:inline;">
+                                <button type="submit" class="btn-del" title="Remove"><i class="fa-solid fa-trash-can"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="card" style="grid-column:1/-1;text-align:center;padding:36px;color:var(--muted);">
+                    No recurring bills configured yet. Add your first fixed monthly expense above.
+                </div>
+            {% endif %}
+        </section>
+    </main>
+</div>
+
+<script src="/static/finora.js"></script>
+<script>
+    function toggleDarkLight() {
+        const isLight = document.body.classList.toggle('theme-light');
+        localStorage.setItem('finora_theme', isLight ? 'light' : 'dark');
+        updateThemeUI(isLight);
+    }
+    function updateThemeUI(isLight) {
+        const l = document.getElementById('themeLabel'), i = document.getElementById('themeIcon');
+        if (l && i) {
+            l.textContent = isLight ? 'Dark Mode' : 'Light Mode';
+            i.className = isLight ? 'fa-solid fa-moon' : 'fa-solid fa-sun';
+        }
+    }
+    const savedTheme = localStorage.getItem('finora_theme') || 'dark';
+    if (savedTheme === 'light') { document.body.classList.add('theme-light'); updateThemeUI(true); }
+    setTimeout(() => document.querySelectorAll('[data-notification]').forEach(n => n.remove()), 4500);
+</script>
+</body>
+</html>

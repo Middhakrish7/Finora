@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finora | Monthly Financial Reports & Exports</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/static/finora.css">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+        /* THEME: DARK MODE (DEFAULT) */
+        :root {
+            --bg: #121316;
+            --sidebar: #17181d;
+            --card: #1c1d22;
+            --card-light: #23252c;
+            --card-elevated: #292d36;
+            --border: #2a2d36;
+            --border-hover: #3d414e;
+            --border-subtle: rgba(255, 255, 255, 0.06);
+            --green: #10b981;
+            --green-light: #34d399;
+            --green-glow: rgba(16, 185, 129, 0.18);
+            --cyan: #06b6d4;
+            --cyan-glow: rgba(6, 182, 212, 0.16);
+            --purple: #8b5cf6;
+            --purple-glow: rgba(139, 92, 246, 0.16);
+            --red: #f43f5e;
+            --yellow: #f59e0b;
+            --text: #f3f4f6;
+            --text-secondary: #cbd5e1;
+            --muted: #94a3b8;
+            --muted-dark: #64748b;
+        }
+
+        /* THEME: LIGHT MODE */
+        body.theme-light {
+            --bg: #f8fafc;
+            --sidebar: #ffffff;
+            --card: #ffffff;
+            --card-light: #f1f5f9;
+            --card-elevated: #e2e8f0;
+            --border: #e2e8f0;
+            --border-hover: #cbd5e1;
+            --border-subtle: rgba(0, 0, 0, 0.04);
+            --green: #059669;
+            --green-light: #10b981;
+            --cyan: #0284c7;
+            --purple: #7c3aed;
+            --red: #e11d48;
+            --yellow: #d97706;
+            --text: #0f172a;
+            --text-secondary: #334155;
+            --muted: #64748b;
+            --muted-dark: #94a3b8;
+        }
+
+        body.theme-light .card,
+        body.theme-light .panel {
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02);
+            border-color: #e2e8f0;
+        }
+
+        body.theme-light input {
+            background: #ffffff;
+            color: #0f172a;
+            border-color: #cbd5e1;
+        }
+
+        body.theme-light .btn-theme,
+        body.theme-light .btn-privacy,
+        body.theme-light .header-badge {
+            background: #ffffff;
+            border-color: #e2e8f0;
+            color: #475569;
+        }
+
+        .btn-theme {
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 8px 12px;
+            border-radius: 9px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .btn-theme:hover {
+            color: var(--text);
+            border-color: var(--border-hover);
+            background: var(--card-light);
+            transform: translateY(-1px);
+        }
+
+        .btn-theme i {
+            color: #f59e0b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background:
+                radial-gradient(circle at 10% 0%, rgba(16, 185, 129, 0.08), transparent 35%),
+                radial-gradient(circle at 90% 15%, rgba(6, 182, 212, 0.06), transparent 40%),
+                var(--bg);
+            color: var(--text);
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            letter-spacing: -0.15px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* AMBIENT AURORA MESH */
+        .ambient-glow-1 {
+            position: fixed;
+            top: -120px;
+            left: 20%;
+            width: 550px;
+            height: 550px;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.12), transparent 70%);
+            border-radius: 50%;
+            filter: blur(90px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .ambient-glow-2 {
+            position: fixed;
+            bottom: -120px;
+            right: 10%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(6, 182, 212, 0.08), transparent 70%);
+            border-radius: 50%;
+            filter: blur(100px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* PRIVACY BLUR */
+        body.privacy-active .stat-val,
+        body.privacy-active .amount {
+            filter: blur(8px);
+            transition: filter 0.3s ease;
+            user-select: none;
+        }
+
+        .btn-privacy {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .btn-privacy:hover {
+            color: var(--text);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--border-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-privacy i {
+            color: var(--green-light);
+            font-size: 13px;
+        }
+
+        a { color: inherit; text-decoration: none; }
+
+        .layout { display: flex; min-height: 100vh; }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 230px;
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            padding: 20px 14px;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+        }
+
+        .brand {
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            padding: 0 12px;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .brand span { color: var(--green-light); }
+
+        .brand-badge {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            padding: 2px 7px;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 6px;
+            color: var(--green-light);
+        }
+
+        .brand-subtitle {
+            color: var(--muted-dark);
+            font-size: 11px;
+            padding: 0 13px;
+            margin-bottom: 34px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .nav-label {
+            color: var(--muted-dark);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.6px;
+            padding: 0 13px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            margin-bottom: 4px;
+            border-radius: 10px;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .nav-link:hover {
+            color: var(--text);
+            background: rgba(255, 255, 255, 0.04);
+            transform: translateX(2px);
+        }
+
+        .nav-link.active {
+            color: var(--green-light);
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .nav-icon { width: 20px; text-align: center; font-size: 15px; opacity: 0.85; }
+
+        .user-profile-badge {
+            margin-top: auto;
+            margin-bottom: 12px;
+            padding: 11px 13px;
+            background: var(--card-light);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #059669, #10b981);
+            color: #062418;
+            font-weight: 800;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 0 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .user-info { flex: 1; min-width: 0; }
+
+        .user-display-name {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .user-status-text { font-size: 10px; color: var(--green-light); font-weight: 600; }
+
+        .logout-link {
+            color: var(--muted);
+            font-size: 16px;
+            padding: 6px 8px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            text-decoration: none;
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .logout-link:hover { color: var(--red); background: rgba(244, 63, 94, 0.15); }
+
+        /* MAIN */
+        .main {
+            margin-left: 230px;
+            width: calc(100% - 230px);
+            padding: 20px 28px 45px;
+            max-width: 1440px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .header h1 { font-size: 27px; font-weight: 800; letter-spacing: -0.8px; }
+        .header p { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+        .header-badge {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--green-light);
+        }
+
+        /* REPORT SETTINGS PANEL */
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+
+        .panel-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .panel-heading h2 { font-size: 15px; font-weight: 700; }
+        .panel-heading span { font-size: 12px; color: var(--muted); }
+
+        .filter-form {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        input[type="month"] {
+            background: var(--card-light);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 14px;
+            color: var(--text);
+            font-size: 13px;
+            outline: none;
+        }
+
+        .btn-view {
+            background: var(--card-light);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-view:hover { border-color: var(--border-hover); }
+
+        .btn-csv {
+            background: rgba(6, 182, 212, 0.12);
+            color: #38bdf8;
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .btn-csv:hover { background: rgba(6, 182, 212, 0.2); transform: translateY(-1px); }
+
+        .btn-pdf {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #042217;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
+        }
+
+        .btn-pdf:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35); }
+
+        /* SUMMARY */
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .card-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .card-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.04);
+            display: grid;
+            place-items: center;
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .stat-val { font-size: 24px; font-weight: 800; letter-spacing: -0.6px; }
+        .card-note { font-size: 11px; color: var(--muted-dark); margin-top: 6px; }
+
+        .green { color: var(--green-light); }
+        .red { color: var(--red); }
+
+        /* CATEGORIES BARS */
+        .category-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .category-item {
+            background: var(--card-light);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 12px;
+            padding: 14px 16px;
+        }
+
+        .category-top {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .category-track {
+            height: 7px;
+            background: #141f2d;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .category-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #06b6d4);
+            border-radius: 10px;
+        }
+
+        /* TABLE */
+        .table-wrapper { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th {
+            color: var(--muted-dark);
+            text-align: left;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--border);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(52, 211, 153, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+        }
+        tbody tr:nth-child(even) td { background: rgba(255, 255, 255, 0.015); }
+        body.theme-light tbody tr:nth-child(even) td { background: rgba(0, 0, 0, 0.015); }
+        td { padding: 14px 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.04); }
+        tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .badge-cyan { background: rgba(6, 182, 212, 0.14); border: 1px solid rgba(6, 182, 212, 0.3); color: #38bdf8; }
+        .badge-purple { background: rgba(139, 92, 246, 0.14); border: 1px solid rgba(139, 92, 246, 0.3); color: #c084fc; }
+        .badge-amber { background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.3); color: var(--yellow); }
+        .badge-emerald { background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.3); color: var(--green-light); }
+
+        .amount { font-weight: 800; white-space: nowrap; }
+
+        /* NOTIFICATIONS */
+        .notification-container {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            width: min(380px, calc(100% - 32px));
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            pointer-events: none;
+        }
+
+        .notification {
+            position: relative;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            background: rgba(14, 22, 32, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            pointer-events: auto;
+            animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .notification.success { border-color: rgba(16, 185, 129, 0.4); }
+        .notification.error { border-color: rgba(244, 63, 94, 0.4); }
+        .notification.warning { border-color: rgba(245, 158, 11, 0.4); }
+
+        .notification-content strong {
+            display: block;
+            font-size: 12px;
+            margin-bottom: 2px;
+        }
+
+        .notification-content p {
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .notification-close {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        @media (max-width: 1000px) {
+            .summary { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 800px) {
+            .sidebar { width: 68px; padding: 20px 8px; }
+            .brand span, .brand-badge, .brand-subtitle, .nav-label, .nav-link span:not(.nav-icon), .user-info { display: none; }
+            .nav-link { justify-content: center; }
+            .user-profile-badge { padding: 6px; justify-content: center; }
+            .main { margin-left: 68px; width: calc(100% - 68px); padding: 20px 16px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="ambient-glow-1"></div>
+<div class="ambient-glow-2"></div>
+
+<!-- NOTIFICATIONS -->
+<div class="notification-container" id="notificationContainer" aria-live="polite">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="notification {{ category if category in ['success', 'error', 'warning', 'info'] else 'info' }}" data-notification>
+                <div class="notification-content">
+                    <strong>
+                        {% if category == 'success' %}✓ Success
+                        {% elif category == 'error' %}✕ Attention
+                        {% elif category == 'warning' %}⚠ Notice
+                        {% else %}ℹ Update{% endif %}
+                    </strong>
+                    <p>{{ message }}</p>
+                </div>
+                <button type="button" class="notification-close" onclick="this.parentElement.remove()">&times;</button>
+            </div>
+        {% endfor %}
+    {% endwith %}
+</div>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#10b981;box-shadow:0 0 8px #10b981;margin-right:2px;vertical-align:middle;animation:pulse 2s infinite;"></span>fin<span>ora.</span>
+        </div>
+        <div class="brand-subtitle">Personal Finance</div>
+
+        <div class="nav-label">Workspace</div>
+
+        <a href="/" class="nav-link">
+            <span class="nav-icon"><i class="fa-solid fa-gauge-high"></i></span>
+            <span>Dashboard</span>
+        </a>
+
+        <a href="/transactions" class="nav-link">
+            <span class="nav-icon"><i class="fa-solid fa-arrow-right-arrow-left"></i></span>
+            <span>Transactions</span>
+        </a>
+
+        <a href="/analytics" class="nav-link">
+            <span class="nav-icon"><i class="fa-solid fa-chart-pie"></i></span>
+            <span>Analytics</span>
+        </a>
+
+        <div class="nav-label" style="margin-top:24px;">Planning</div>
+
+        <a href="/budgets" class="nav-link">
+            <span class="nav-icon"><i class="fa-solid fa-wallet"></i></span>
+            <span>Budgets</span>
+        </a>
+
+        <a href="/recurring" class="nav-link">
+            <span class="nav-icon"><i class="fa-solid fa-repeat"></i></span>
+            <span>Recurring Bills</span>
+        </a>
+
+        <a href="/savings-goals" class="nav-link">
+            <span class="nav-icon"><i class="fa-solid fa-bullseye"></i></span>
+            <span>Savings Goals</span>
+        </a>
+
+        <a href="/reports" class="nav-link active">
+            <span class="nav-icon"><i class="fa-solid fa-file-invoice-dollar"></i></span>
+            <span>Reports</span>
+        </a>
+
+        <a href="/settings" class="nav-link">
+            <span class="nav-icon"><i class="fa-solid fa-gear"></i></span>
+            <span>Settings</span>
+        </a>
+
+        <div class="user-profile-badge">
+            <div class="user-avatar">{{ session.get('username', 'U')[0]|upper }}</div>
+            <div class="user-info">
+                <span class="user-display-name">{{ session.get('username', 'User') }}</span>
+                <span class="user-status-text">Active</span>
+            </div>
+            <a href="/logout" class="logout-link" title="Sign Out"><i class="fa-solid fa-arrow-right-from-bracket"></i></a>
+        </div>
+
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+
+        <header class="header">
+            <div>
+                <h1>Financial Statements & Reports</h1>
+                <p>Auditable breakdown and monthly statements for {{ selected_month }}.</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+                <!-- THEME TOGGLE: DARK / LIGHT MODE -->
+                <button type="button" class="btn-theme" id="themeToggle" onclick="toggleDarkLight()" title="Toggle Dark / Light Mode">
+                    <i class="fa-solid fa-sun" id="themeIcon"></i>
+                    <span id="themeLabel">Light Mode</span>
+                </button>
+
+                <button type="button" class="btn-privacy" id="privacyToggle" onclick="togglePrivacyMode()">
+                    <i class="fa-solid fa-eye-slash" id="privacyIcon"></i>
+                    <span id="privacyText">Hide Balances</span>
+                </button>
+                <div class="header-badge"><i class="fa-solid fa-file-shield"></i> Audit Ready</div>
+            </div>
+        </header>
+
+        <!-- SETTINGS & EXPORT -->
+        <section class="panel">
+            <div class="panel-heading">
+                <h2>Statement Period & Exports</h2>
+                <span>Select a month to generate official CSV or PDF documentation</span>
+            </div>
+
+            <form method="GET" action="/reports" class="filter-form">
+                <div>
+                    <label>Statement Month</label>
+                    <input type="month" name="month" value="{{ selected_month }}" required>
+                </div>
+
+                <div style="display:flex;gap:10px;align-items:flex-end;">
+                    <button type="submit" class="btn-view"><i class="fa-solid fa-arrows-rotate"></i> Refresh Statement</button>
+                    <a href="{{ url_for('export_report', month=selected_month) }}" class="btn-csv"><i class="fa-solid fa-file-csv"></i> Export CSV</a>
+                    <a href="{{ url_for('export_pdf_report', month=selected_month) }}" class="btn-pdf"><i class="fa-solid fa-file-pdf"></i> Download PDF Report</a>
+                </div>
+            </form>
+        </section>
+
+        <!-- SUMMARY -->
+        <section class="summary">
+            <div class="card">
+                <div class="card-top">
+                    <p class="card-label">Monthly Income</p>
+                    <div class="card-icon" style="color:var(--green-light);"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                </div>
+                <div class="stat-val green">₹{{ "{:,.2f}".format(total_income) }}</div>
+                <p class="card-note">Inflow for {{ selected_month }}</p>
+            </div>
+
+            <div class="card">
+                <div class="card-top">
+                    <p class="card-label">Monthly Outflow</p>
+                    <div class="card-icon" style="color:var(--red);"><i class="fa-solid fa-arrow-trend-down"></i></div>
+                </div>
+                <div class="stat-val red">₹{{ "{:,.2f}".format(total_expenses) }}</div>
+                <p class="card-note">Outflow for {{ selected_month }}</p>
+            </div>
+
+            <div class="card">
+                <div class="card-top">
+                    <p class="card-label">Net Saved</p>
+                    <div class="card-icon" style="color:var(--green);"><i class="fa-solid fa-scale-balanced"></i></div>
+                </div>
+                <div class="stat-val {% if balance >= 0 %}green{% else %}red{% endif %}">
+                    ₹{{ "{:,.2f}".format(balance) }}
+                </div>
+                <p class="card-note">Net balance for the period</p>
+            </div>
+        </section>
+
+        <!-- CATEGORIES -->
+        <section class="panel">
+            <div class="panel-heading">
+                <h2>Category Ledger</h2>
+                <span>Spending distribution for {{ selected_month }}</span>
+            </div>
+
+            {% if category_data %}
+            <div class="category-list">
+                {% set max_amt = category_data|map(attribute=1)|max %}
+                {% for cat, amt in category_data %}
+                <div class="category-item">
+                    <div class="category-top">
+                        <span>{{ cat }}</span>
+                        <span class="red">₹{{ "{:,.2f}".format(amt) }}</span>
+                    </div>
+                    <div class="category-track">
+                        <div class="category-fill" style="width:{{ (amt / max_amt * 100) if max_amt > 0 else 0 }}%;"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div style="text-align:center;padding:35px;color:var(--muted);font-size:13px;">
+                No expenses logged for {{ selected_month }}.
+            </div>
+            {% endif %}
+        </section>
+
+        <!-- TRANSACTIONS LIST -->
+        <section class="panel">
+            <div class="panel-heading">
+                <h2>Itemized Transactions</h2>
+                <span>All transactions recorded in {{ selected_month }}</span>
+            </div>
+
+            {% if transactions %}
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>DATE</th>
+                            <th>TITLE</th>
+                            <th>CATEGORY</th>
+                            <th>PAYMENT MODE</th>
+                            <th>TYPE</th>
+                            <th>AMOUNT</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in transactions %}
+                        <tr>
+                            <td style="color:var(--muted);">{{ t[5] }}</td>
+                            <td>
+                                <strong style="color:var(--text);">{{ t[1] }}</strong>
+                                {% if t[6] %}
+                                    <div style="font-size:11px;color:var(--muted-dark);margin-top:2px;">{{ t[6] }}</div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span style="color:var(--text-secondary);display:inline-flex;align-items:center;gap:6px;">
+                                    {% if t[4] == 'Food' %}<i class="fa-solid fa-utensils" style="color:#fbbf24;"></i>
+                                    {% elif t[4] == 'Transport' %}<i class="fa-solid fa-car" style="color:#38bdf8;"></i>
+                                    {% elif t[4] == 'Shopping' %}<i class="fa-solid fa-bag-shopping" style="color:#f472b6;"></i>
+                                    {% elif t[4] == 'Bills' %}<i class="fa-solid fa-bolt" style="color:#facc15;"></i>
+                                    {% elif t[4] == 'Entertainment' %}<i class="fa-solid fa-film" style="color:#a78bfa;"></i>
+                                    {% elif t[4] == 'Salary' %}<i class="fa-solid fa-briefcase" style="color:#34d399;"></i>
+                                    {% elif t[4] == 'Freelance' %}<i class="fa-solid fa-laptop-code" style="color:#60a5fa;"></i>
+                                    {% else %}<i class="fa-solid fa-tags" style="color:#94a3b8;"></i>{% endif %}
+                                    {{ t[4] }}
+                                </span>
+                            </td>
+                            <td>
+                                {% set pm = t[8]|default('UPI') %}
+                                <span class="badge {% if 'UPI' in pm %}badge-cyan{% elif 'Card' in pm %}badge-purple{% elif 'Cash' in pm %}badge-amber{% else %}badge-emerald{% endif %}">
+                                    {% if 'UPI' in pm %}<i class="fa-solid fa-mobile-screen-button"></i>
+                                    {% elif 'Credit' in pm %}<i class="fa-solid fa-credit-card"></i>
+                                    {% elif 'Debit' in pm %}<i class="fa-regular fa-credit-card"></i>
+                                    {% elif 'Cash' in pm %}<i class="fa-solid fa-money-bill-wave"></i>
+                                    {% else %}<i class="fa-solid fa-building-columns"></i>{% endif %}
+                                    {{ pm }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if t[3] == "income" %}
+                                    <span class="badge badge-emerald"><i class="fa-solid fa-arrow-up-right"></i> Income</span>
+                                {% else %}
+                                    <span class="badge" style="background:rgba(244,63,94,0.15);color:var(--red);border:1px solid rgba(244,63,94,0.3);"><i class="fa-solid fa-arrow-down-right"></i> Expense</span>
+                                {% endif %}
+                            </td>
+                            <td class="amount {% if t[3] == 'income' %}green{% else %}red{% endif %}">
+                                {% if t[3] == 'income' %}+{% else %}-{% endif %}₹{{ "{:,.2f}".format(t[2]) }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div style="text-align:center;padding:35px;color:var(--muted);font-size:13px;">
+                No transaction records available for {{ selected_month }}.
+            </div>
+            {% endif %}
+        </section>
+
+    </main>
+
+</div>
+
+<script>
+    // PRIVACY / BALANCE MASKING
+    function togglePrivacyMode() {
+        const isPrivacy = document.body.classList.toggle('privacy-active');
+        localStorage.setItem('finora_privacy', isPrivacy ? 'true' : 'false');
+        updatePrivacyUI(isPrivacy);
+    }
+
+    function updatePrivacyUI(isPrivacy) {
+        const text = document.getElementById('privacyText');
+        const icon = document.getElementById('privacyIcon');
+        if (text && icon) {
+            if (isPrivacy) {
+                text.textContent = 'Show Balances';
+                icon.className = 'fa-solid fa-eye';
+            } else {
+                text.textContent = 'Hide Balances';
+                icon.className = 'fa-solid fa-eye-slash';
+            }
+        }
+    }
+
+    if (localStorage.getItem('finora_privacy') === 'true') {
+        document.body.classList.add('privacy-active');
+        updatePrivacyUI(true);
+    }
+
+    // THEME ENGINE: DARK MODE <-> LIGHT MODE
+    function toggleDarkLight() {
+        const isLight = document.body.classList.toggle('theme-light');
+        localStorage.setItem('finora_theme', isLight ? 'light' : 'dark');
+        updateThemeUI(isLight);
+    }
+
+    function updateThemeUI(isLight) {
+        const label = document.getElementById('themeLabel');
+        const icon = document.getElementById('themeIcon');
+        if (label && icon) {
+            if (isLight) {
+                label.textContent = 'Dark Mode';
+                icon.className = 'fa-solid fa-moon';
+            } else {
+                label.textContent = 'Light Mode';
+                icon.className = 'fa-solid fa-sun';
+            }
+        }
+    }
+
+    const savedTheme = localStorage.getItem('finora_theme') || 'dark';
+    if (savedTheme === 'light') {
+        document.body.classList.add('theme-light');
+        updateThemeUI(true);
+    } else {
+        document.body.classList.remove('theme-light');
+        updateThemeUI(false);
+    }
+
+    // AUTO DISMISS NOTIFICATIONS
+    setTimeout(() => {
+        const notifications = document.querySelectorAll('[data-notification]');
+        notifications.forEach(n => {
+            n.style.opacity = '0';
+            n.style.transform = 'translateX(20px)';
+            n.style.transition = 'all 0.4s ease';
+            setTimeout(() => n.remove(), 400);
+        });
+    }, 4500);
+</script>
+
+<button id="scrollTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})" style="position:fixed;bottom:24px;right:24px;width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#10b981,#059669);color:#042217;border:none;cursor:pointer;font-size:16px;display:none;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(16,185,129,0.3);z-index:999;transition:all 0.3s;" title="Back to top"><i class="fa-solid fa-arrow-up"></i></button>
+<script>
+window.addEventListener('scroll',function(){
+    var btn=document.getElementById('scrollTopBtn');
+    if(btn)btn.style.display=window.scrollY>300?'flex':'none';
+});
+</script>
+
+<script src="/static/finora.js"></script>
+</body>
+</html>

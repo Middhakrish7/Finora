@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finora | Platform Overview</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/static/finora.css">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --bg: #121316;
+            --card: #1c1d22;
+            --card-light: #23252c;
+            --border: #2a2d36;
+            --border-hover: #3d414e;
+            --green: #10b981;
+            --green-light: #34d399;
+            --cyan: #06b6d4;
+            --purple: #8b5cf6;
+            --yellow: #f59e0b;
+            --red: #f43f5e;
+            --text: #f3f4f6;
+            --text-secondary: #cbd5e1;
+            --muted: #94a3b8;
+            --muted-dark: #64748b;
+        }
+
+        body.theme-light {
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --card-light: #f1f5f9;
+            --border: #e2e8f0;
+            --border-hover: #cbd5e1;
+            --green: #059669;
+            --green-light: #10b981;
+            --cyan: #0284c7;
+            --purple: #7c3aed;
+            --yellow: #d97706;
+            --red: #e11d48;
+            --text: #0f172a;
+            --text-secondary: #334155;
+            --muted: #64748b;
+            --muted-dark: #94a3b8;
+        }
+
+        body.theme-light .hero-card,
+        body.theme-light .module-card,
+        body.theme-light .snap-card,
+        body.theme-light .tips-bar {
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            border-color: #e2e8f0;
+        }
+
+        body.theme-light .btn-theme,
+        body.theme-light .btn-secondary {
+            background: #ffffff;
+            border-color: #e2e8f0;
+            color: #475569;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background:
+                radial-gradient(circle at 12% 0%, rgba(16, 185, 129, 0.08), transparent 40%),
+                radial-gradient(circle at 88% 15%, rgba(6, 182, 212, 0.06), transparent 45%),
+                var(--bg);
+            color: var(--text);
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            padding: 24px;
+            letter-spacing: -0.15px;
+        }
+
+        a { color: inherit; text-decoration: none; }
+
+        .container {
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        /* TOP NAV */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -0.9px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 8px #10b981;
+        }
+
+        .brand span { color: var(--green-light); }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-theme, .btn-secondary {
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 8px 13px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .btn-theme:hover, .btn-secondary:hover {
+            color: var(--text);
+            border-color: var(--border-hover);
+        }
+
+        .btn-theme i { color: #f59e0b; }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #042217;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 9px;
+            font-size: 12.5px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35);
+        }
+
+        /* HERO */
+        .hero-card {
+            background: linear-gradient(135deg, var(--card) 0%, var(--card-light) 100%);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            border-radius: 18px;
+            padding: 28px 30px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 24px;
+            flex-wrap: wrap;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #10b981, #06b6d4, #8b5cf6, transparent);
+        }
+
+        .hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.9px;
+            color: var(--green-light);
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            padding: 4px 10px;
+            border-radius: 20px;
+            margin-bottom: 12px;
+        }
+
+        .hero-title {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.8px;
+            margin-bottom: 8px;
+        }
+
+        .hero-desc {
+            color: var(--muted);
+            font-size: 13.5px;
+            line-height: 1.6;
+            max-width: 640px;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* SNAPSHOT STRIP */
+        .snapshot-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .snap-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 16px;
+        }
+
+        .snap-label {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--muted);
+            margin-bottom: 5px;
+        }
+
+        .snap-val {
+            font-size: 19px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .green { color: var(--green-light); }
+        .red { color: var(--red); }
+        .cyan { color: var(--cyan); }
+
+        /* SECTION TITLE */
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 14px;
+        }
+
+        .section-head h2 {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+        }
+
+        .section-head span {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        /* MODULES GRID */
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .module-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .module-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(16, 185, 129, 0.4);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+        }
+
+        .module-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        .icon-emerald { background: rgba(16, 185, 129, 0.14); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.28); }
+        .icon-cyan { background: rgba(6, 182, 212, 0.14); color: #38bdf8; border: 1px solid rgba(6, 182, 212, 0.28); }
+        .icon-purple { background: rgba(139, 92, 246, 0.14); color: #c084fc; border: 1px solid rgba(139, 92, 246, 0.28); }
+        .icon-amber { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.28); }
+
+        .module-title {
+            font-size: 14.5px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .module-desc {
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.5;
+            margin-bottom: 14px;
+        }
+
+        .module-link {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--green-light);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* TIPS BAR */
+        .tips-bar {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .tips-items {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .tips-items span i {
+            color: var(--green-light);
+            margin-right: 6px;
+        }
+
+        /* NOTIFICATIONS */
+        .notification-container {
+            position: fixed; top: 20px; right: 20px;
+            width: min(360px, calc(100% - 32px));
+            z-index: 9999; display: flex; flex-direction: column; gap: 10px;
+        }
+
+        .notification {
+            padding: 12px 14px; border-radius: 10px;
+            background: var(--card); border: 1px solid var(--border);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+            display: flex; justify-content: space-between; align-items: flex-start;
+        }
+        .notification.success { border-color: rgba(16,185,129,0.45); }
+
+        @media (max-width: 1024px) {
+            .snapshot-grid { grid-template-columns: repeat(2, 1fr); }
+            .modules-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 600px) {
+            .snapshot-grid, .modules-grid { grid-template-columns: 1fr; }
+            .hero-title { font-size: 22px; }
+        }
+    </style>
+</head>
+<body>
+<div class="notification-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="notification {{ category if category in ['success', 'error', 'warning', 'info'] else 'info' }}" data-notification>
+                <div>
+                    <strong style="font-size:12px;">{{ category|capitalize }}</strong>
+                    <p style="font-size:12px;color:var(--muted);">{{ message }}</p>
+                </div>
+                <button type="button" onclick="this.parentElement.remove()" style="background:none;border:none;color:var(--muted);cursor:pointer;">&times;</button>
+            </div>
+        {% endfor %}
+    {% endwith %}
+</div>
+
+<div class="container">
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-dot"></span>fin<span>ora.</span>
+        </div>
+        <div class="topbar-right">
+            <button type="button" class="cmd-trigger" onclick="openCommandPalette()">
+                <i class="fa-solid fa-magnifying-glass"></i> Quick Jump <span class="cmd-kbd">Ctrl+K</span>
+            </button>
+            <button type="button" class="btn-theme" id="themeToggle" onclick="toggleDarkLight()">
+                <i class="fa-solid fa-sun" id="themeIcon"></i>
+                <span id="themeLabel">Light Mode</span>
+            </button>
+            <a href="/logout" class="btn-secondary"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out</a>
+        </div>
+    </header>
+
+    <!-- HERO OVERVIEW -->
+    <section class="hero-card">
+        <div>
+            <div class="hero-eyebrow"><i class="fa-solid fa-shield-halved"></i> Workspace Overview</div>
+            <h1 class="hero-title">Welcome to Finora, {{ session.get('username', 'User') }}</h1>
+            <p class="hero-desc">
+                Your unified personal finance workspace for real-time expense tracking, monthly budget ceilings,
+                recurring bill management, savings targets, and audit-ready CSV/PDF reporting.
+            </p>
+        </div>
+        <div class="hero-actions">
+            <a href="/" class="btn-primary">
+                <span>Open Financial Dashboard</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- LIVE ACCOUNT SNAPSHOT -->
+    <section class="snapshot-grid">
+        <div class="snap-card">
+            <div class="snap-label">Net Balance</div>
+            <div class="snap-val {% if balance >= 0 %}green{% else %}red{% endif %}">{{ currency }}{{ "{:,.2f}".format(balance) }}</div>
+        </div>
+        <div class="snap-card">
+            <div class="snap-label">Recorded Transactions</div>
+            <div class="snap-val cyan">{{ txn_count }}</div>
+        </div>
+        <div class="snap-card">
+            <div class="snap-label">Active Budgets ({{ current_month }})</div>
+            <div class="snap-val">{{ budget_count }}</div>
+        </div>
+        <div class="snap-card">
+            <div class="snap-label">Recurring Bills</div>
+            <div class="snap-val">{{ bill_count }}</div>
+        </div>
+        <div class="snap-card">
+            <div class="snap-label">Savings Goals</div>
+            <div class="snap-val green">{{ goal_count }}</div>
+        </div>
+    </section>
+
+    <!-- PLATFORM MODULES -->
+    <div class="section-head">
+        <h2>Explore Your Workspace</h2>
+        <span>Select any module below to get started</span>
+    </div>
+
+    <section class="modules-grid">
+        <a href="/" class="module-card">
+            <div>
+                <div class="module-icon icon-emerald"><i class="fa-solid fa-gauge-high"></i></div>
+                <div class="module-title">Financial Dashboard</div>
+                <p class="module-desc">Daily burn rate pulse, 4 interactive charts, month-over-month deltas, and 1-click quick spend presets.</p>
+            </div>
+            <span class="module-link">Open Dashboard <i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+
+        <a href="/transactions" class="module-card">
+            <div>
+                <div class="module-icon icon-cyan"><i class="fa-solid fa-arrow-right-arrow-left"></i></div>
+                <div class="module-title">Transactions & Ledger</div>
+                <p class="module-desc">Search, filter by category or payment channel (UPI, Cards, Cash), and edit or remove entries.</p>
+            </div>
+            <span class="module-link">View Ledger <i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+
+        <a href="/analytics" class="module-card">
+            <div>
+                <div class="module-icon icon-purple"><i class="fa-solid fa-chart-pie"></i></div>
+                <div class="module-title">Financial Analytics</div>
+                <p class="module-desc">Deep-dive breakdown of category distribution, daily burn rate, peak expense days, and payment channels.</p>
+            </div>
+            <span class="module-link">Open Analytics <i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+
+        <a href="/budgets" class="module-card">
+            <div>
+                <div class="module-icon icon-amber"><i class="fa-solid fa-wallet"></i></div>
+                <div class="module-title">Budgets & Limits</div>
+                <p class="module-desc">Set monthly category spending ceilings and monitor adherence with live progress tracking.</p>
+            </div>
+            <span class="module-link">Manage Budgets <i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+
+        <a href="/recurring" class="module-card">
+            <div>
+                <div class="module-icon icon-cyan"><i class="fa-solid fa-repeat"></i></div>
+                <div class="module-title">Recurring Bills</div>
+                <p class="module-desc">Track fixed monthly rent, utilities, and subscriptions and log monthly payments in one click.</p>
+            </div>
+            <span class="module-link">View Bills <i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+
+        <a href="/savings-goals" class="module-card">
+            <div>
+                <div class="module-icon icon-emerald"><i class="fa-solid fa-bullseye"></i></div>
+                <div class="module-title">Savings Goals</div>
+                <p class="module-desc">Define target amounts and deadlines for emergency funds or big purchases and track contributions.</p>
+            </div>
+            <span class="module-link">Track Goals <i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+
+        <a href="/reports" class="module-card">
+            <div>
+                <div class="module-icon icon-purple"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+                <div class="module-title">Statements & Reports</div>
+                <p class="module-desc">Generate monthly financial summaries and export official CSV spreadsheets or formatted PDF reports.</p>
+            </div>
+            <span class="module-link">Export Reports <i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+
+        <a href="/settings" class="module-card">
+            <div>
+                <div class="module-icon icon-amber"><i class="fa-solid fa-gear"></i></div>
+                <div class="module-title">Account Settings</div>
+                <p class="module-desc">Customize your display currency (INR, USD, EUR, GBP), review profile details, and update your password.</p>
+            </div>
+            <span class="module-link">Open Settings <i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+    </section>
+
+    <!-- PRODUCTIVITY TIPS -->
+    <section class="tips-bar">
+        <div class="tips-items">
+            <span><i class="fa-solid fa-keyboard"></i> Press <strong>Ctrl+K</strong> anywhere to jump between pages</span>
+            <span><i class="fa-solid fa-eye-slash"></i> Use <strong>Hide Balances</strong> on any page for screen privacy</span>
+            <span><i class="fa-solid fa-circle-half-stroke"></i> Switch between <strong>Dark Mode</strong> and <strong>Light Mode</strong></span>
+        </div>
+        <a href="/" class="btn-secondary">Skip to Dashboard →</a>
+    </section>
+</div>
+
+<script src="/static/finora.js"></script>
+<script>
+    function toggleDarkLight() {
+        const isLight = document.body.classList.toggle('theme-light');
+        localStorage.setItem('finora_theme', isLight ? 'light' : 'dark');
+        updateThemeUI(isLight);
+    }
+    function updateThemeUI(isLight) {
+        const l = document.getElementById('themeLabel'), i = document.getElementById('themeIcon');
+        if (l && i) {
+            l.textContent = isLight ? 'Dark Mode' : 'Light Mode';
+            i.className = isLight ? 'fa-solid fa-moon' : 'fa-solid fa-sun';
+        }
+    }
+    const savedTheme = localStorage.getItem('finora_theme') || 'dark';
+    if (savedTheme === 'light') { document.body.classList.add('theme-light'); updateThemeUI(true); }
+    setTimeout(() => document.querySelectorAll('[data-notification]').forEach(n => n.remove()), 4500);
+</script>
+</body>
+</html>
